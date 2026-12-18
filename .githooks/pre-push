@@ -13,16 +13,8 @@
 # produção, e a memória de qual deles é qual falha justamente no dia corrido.
 # ==============================================================================
 # --- CONFIGURACAO DE `dten-speed`, gerada pela raiz ---
-PROGRAMA="medicao de velocidade, repositorio PUBLICO -- portugues, sem coautoria de IA"
-FORMATO="conventional"
-ACENTO="permitido"
-COAUTORIA="proibida"
 IMPLANTA=""
 GATILHO=""
-AJUDA='  feat(<escopo>): assunto em portugues
-
-  Exemplo:
-    fix(npm): o lancador devolve o codigo do binario'
 
 RAIZ="$(git rev-parse --show-toplevel)"
 cd "$RAIZ" || exit 1

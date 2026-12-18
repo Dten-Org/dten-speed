@@ -19,8 +19,6 @@ PROGRAMA="medicao de velocidade, repositorio PUBLICO -- portugues, sem coautoria
 FORMATO="conventional"
 ACENTO="permitido"
 COAUTORIA="proibida"
-IMPLANTA=""
-GATILHO=""
 AJUDA='  feat(<escopo>): assunto em portugues
 
   Exemplo:

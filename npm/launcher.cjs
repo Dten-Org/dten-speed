@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-"use strict";
+'use strict';
 
-const { spawn } = require("node:child_process");
-const { accessSync, chmodSync, constants } = require("node:fs");
-const { constants: osConstants } = require("node:os");
-const { dirname, join } = require("node:path");
+const { spawn } = require('node:child_process');
+const { accessSync, chmodSync, constants } = require('node:fs');
+const { constants: osConstants } = require('node:os');
+const { dirname, join } = require('node:path');
 
 // `SM-CLI-07`
 // Windows 11 on Arm runs the x64 binary under emulation, so win32-arm64 uses the x64 package.
 const BINARIES = {
-  "linux-x64": ["@dten4you/speed-linux-x64", "dten-speed"],
-  "linux-arm64": ["@dten4you/speed-linux-arm64", "dten-speed"],
-  "darwin-arm64": ["@dten4you/speed-macos-arm64", "dten-speed"],
-  "darwin-x64": ["@dten4you/speed-macos-x64", "dten-speed"],
-  "win32-x64": ["@dten4you/speed-windows-x64", "dten-speed.exe"],
-  "win32-arm64": ["@dten4you/speed-windows-x64", "dten-speed.exe"],
+  'linux-x64': ['@dten4you/speed-linux-x64', 'dten-speed'],
+  'linux-arm64': ['@dten4you/speed-linux-arm64', 'dten-speed'],
+  'darwin-arm64': ['@dten4you/speed-macos-arm64', 'dten-speed'],
+  'darwin-x64': ['@dten4you/speed-macos-x64', 'dten-speed'],
+  'win32-x64': ['@dten4you/speed-windows-x64', 'dten-speed.exe'],
+  'win32-arm64': ['@dten4you/speed-windows-x64', 'dten-speed.exe'],
 };
 
 // `SM-CLI-03`
@@ -22,17 +22,18 @@ const NOT_MEASURED = 2;
 
 // `SM-CLI-07`
 function isMusl() {
-  if (process.platform !== "linux") return false;
+  if (process.platform !== 'linux') return false;
   const header = process.report && process.report.getReport().header;
   return Boolean(header) && !header.glibcVersionRuntime;
 }
 
 // `SM-CLI-07`
 function binaryFor(platform, arch, musl) {
-  if (musl) return { error: "dten-speed needs glibc; Alpine and other musl systems are not supported." };
+  if (musl)
+    return { error: 'dten-speed needs glibc; Alpine and other musl systems are not supported.' };
   const entry = BINARIES[`${platform}-${arch}`];
   if (!entry) {
-    const supported = Object.keys(BINARIES).join(", ");
+    const supported = Object.keys(BINARIES).join(', ');
     return { error: `dten-speed has no binary for ${platform}-${arch}. Supported: ${supported}.` };
   }
   return { pkg: entry[0], exe: entry[1] };
@@ -41,7 +42,7 @@ function binaryFor(platform, arch, musl) {
 // `SM-CLI-07`
 function resolveBinary(found, resolve) {
   try {
-    return join(dirname(resolve(`${found.pkg}/package.json`)), "bin", found.exe);
+    return join(dirname(resolve(`${found.pkg}/package.json`)), 'bin', found.exe);
   } catch {
     return null;
   }
@@ -49,9 +50,9 @@ function resolveBinary(found, resolve) {
 
 // `SM-CLI-04`
 function failureOutput(args, message) {
-  const json = args.includes("--json");
+  const json = args.includes('--json');
   return {
-    stdout: json ? `${JSON.stringify({ schema: 1, error: "no_binary", message })}\n` : "",
+    stdout: json ? `${JSON.stringify({ schema: 1, error: 'no_binary', message })}\n` : '',
     stderr: `dten-speed: ${message}\nMeasure in the browser instead: https://dten.com.br\n`,
   };
 }
@@ -71,7 +72,7 @@ function fail(args, message) {
 
 // `SM-CLI-07`
 function ensureExecutable(path) {
-  if (process.platform === "win32") return true;
+  if (process.platform === 'win32') return true;
   try {
     accessSync(path, constants.X_OK);
     return true;
@@ -95,22 +96,23 @@ function main() {
     fail(
       args,
       `the package ${found.pkg} is not installed. It is an optional dependency of dten-speed; ` +
-        "reinstall without --no-optional or --omit=optional.",
+        'reinstall without --no-optional or --omit=optional.',
     );
   }
-  if (!ensureExecutable(binary)) fail(args, `${binary} is not executable, and it could not be made executable.`);
-  const child = spawn(binary, args, { stdio: "inherit", windowsHide: true });
+  if (!ensureExecutable(binary))
+    fail(args, `${binary} is not executable, and it could not be made executable.`);
+  const child = spawn(binary, args, { stdio: 'inherit', windowsHide: true });
   // A terminal sends Ctrl+C to the whole group, so the binary already gets SIGINT; the launcher only
   // stays alive to return its exit code. SIGTERM and SIGHUP come from whoever runs the launcher
   // (an MCP client closing the server), so they are passed on.
-  process.on("SIGINT", () => {});
-  for (const signal of ["SIGTERM", "SIGHUP"]) {
+  process.on('SIGINT', () => {});
+  for (const signal of ['SIGTERM', 'SIGHUP']) {
     process.on(signal, () => {
       if (child.exitCode === null) child.kill(signal);
     });
   }
-  child.on("error", (error) => fail(args, `could not start ${binary}: ${error.message}`));
-  child.on("exit", (code, signal) => {
+  child.on('error', (error) => fail(args, `could not start ${binary}: ${error.message}`));
+  child.on('exit', (code, signal) => {
     if (signal) {
       process.removeAllListeners(signal);
       process.kill(process.pid, signal);

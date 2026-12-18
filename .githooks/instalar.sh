@@ -7,4 +7,4 @@ set -e
 cd "$(dirname "$0")/.."
 git config core.hooksPath .githooks
 chmod +x .githooks/* 2>/dev/null || true
-echo "hooks ligados: $(ls .githooks | grep -v instalar.sh | tr '\n' ' ')"
+echo "hooks ligados: commit-msg pre-push"
